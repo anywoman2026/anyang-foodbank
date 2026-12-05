@@ -9,9 +9,6 @@ document.addEventListener("DOMContentLoaded", function () {
    * 기본 설정
    *************************************************/
 
-  const API_URL =
-    "https://script.google.com/macros/s/AKfycby9PKtCQULkmmHtuPGgDzOxaSu3eqda7FZEDTN-j9DJww3ne9i-0iy6Xs6-RtN-rFfB/exec";
-
   const FALLBACK_IMAGE =
     "images/common/main-banner.png";
 
@@ -99,118 +96,41 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
   /*************************************************
-   * JSONP
+   * GitHub JSON 데이터 (동일 출처)
    *************************************************/
-
-  function requestJsonp(action, callback) {
-
-    const callbackName =
-      "anyangFoodbank_" +
-      action +
-      "_" +
-      Date.now() +
-      "_" +
-      Math.floor(Math.random() * 100000);
-
-    const script =
-      document.createElement("script");
-
-    let finished = false;
-
-
-    const timeout =
-      window.setTimeout(
-        function () {
-
-          if (finished) {
-            return;
-          }
-
-          finished = true;
-
-          cleanup();
-
-          console.error(
-            action +
-            " API 응답 시간이 초과되었습니다."
-          );
-
-          callback(null);
-
-        },
-        10000
-      );
-
-
-    function cleanup() {
-
+  const DATA_FILES = {
+    siteSettings: "data/site-settings.json",
+    businesses: "data/businesses.json",
+    banners: "data/banners.json",
+    notices: "data/notices.json",
+    activities: "data/activities.json"
+  };
+  async function requestJson(action, callback) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    let result = null;
+    try {
+      if (!Object.hasOwn(DATA_FILES, action)) throw new Error("Unknown data file");
+      const response = await fetch(DATA_FILES[action], { cache: "no-cache", signal: controller.signal });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+      if (!(action === "siteSettings" ? record(data) : Array.isArray(data) && data.every(record))) throw new Error("Invalid JSON structure");
+      result = { success: true, data };
+    } catch (error) {
+      console.error(action + " JSON 데이터 불러오기 실패:", error);
+    } finally {
       window.clearTimeout(timeout);
-
-      try {
-
-        delete window[callbackName];
-
-      } catch (error) {
-
-        window[callbackName] = undefined;
-      }
-
-      if (script.parentNode) {
-
-        script.parentNode.removeChild(script);
-      }
     }
-
-
-    window[callbackName] =
-      function (result) {
-
-        if (finished) {
-          return;
-        }
-
-        finished = true;
-
-        cleanup();
-
-        callback(result);
-      };
-
-
-    script.onerror =
-      function () {
-
-        if (finished) {
-          return;
-        }
-
-        finished = true;
-
-        cleanup();
-
-        console.error(
-          action +
-          " API 호출에 실패했습니다."
-        );
-
-        callback(null);
-      };
-
-
-    script.src =
-      API_URL +
-      "?action=" +
-      encodeURIComponent(action) +
-      "&callback=" +
-      encodeURIComponent(callbackName) +
-      "&t=" +
-      Date.now();
-
-    script.async = true;
-
-    document.head.appendChild(script);
+    callback(result);
   }
-
+  function safeWebUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const url = new URL(value, document.baseURI);
+      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch { return ""; }
+  }
 
   /*************************************************
    * 사이트 설정
@@ -218,7 +138,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function loadSiteSettings() {
 
-    requestJsonp(
+    return requestJson(
       "siteSettings",
       function (result) {
 
@@ -415,7 +335,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       setText(
         "mapAddress",
-        settings["주소"]
+        settings["지도주소"] || settings["주소"]
       );
     }
 
@@ -543,7 +463,7 @@ document.addEventListener("DOMContentLoaded", function () {
      * 네이버 지도
      *************************************************/
 
-    if (settings["네이버지도URL"]) {
+    if (safeWebUrl(settings["네이버지도URL"])) {
 
       const mapLink =
         document.getElementById(
@@ -553,7 +473,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (mapLink) {
 
         mapLink.href =
-          settings["네이버지도URL"];
+          safeWebUrl(settings["네이버지도URL"]);
       }
 
 
@@ -565,7 +485,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (contactMapButton) {
 
         contactMapButton.href =
-          settings["네이버지도URL"];
+          safeWebUrl(settings["네이버지도URL"]);
       }
     }
   }
@@ -577,7 +497,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function loadBusinesses() {
 
-    requestJsonp(
+    requestJson(
       "businesses",
       function (result) {
 
@@ -604,11 +524,6 @@ document.addEventListener("DOMContentLoaded", function () {
               );
             }
           );
-
-
-        if (businesses.length === 0) {
-          return;
-        }
 
 
         renderBusinesses(businesses);
@@ -695,7 +610,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function loadBanners() {
 
-    requestJsonp(
+    requestJson(
       "banners",
       function (result) {
 
@@ -768,7 +683,7 @@ document.addEventListener("DOMContentLoaded", function () {
           "hero-slide-image";
 
         image.src =
-          item.imageUrl ||
+          safeWebUrl(item.imageUrl) ||
           FALLBACK_IMAGE;
 
         image.alt =
@@ -1400,7 +1315,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function loadNotices() {
 
-    requestJsonp(
+    requestJson(
       "notices",
       function (result) {
 
@@ -1429,7 +1344,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ) {
 
           console.error(
-            "공지사항 API 응답 오류",
+            "공지사항 JSON 응답 오류",
             result
           );
 
@@ -1464,7 +1379,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
               const item =
                 document.createElement(
-                  notice.attachmentUrl
+                  safeWebUrl(notice.attachmentUrl)
                     ? "a"
                     : "div"
                 );
@@ -1474,11 +1389,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
               if (
-                notice.attachmentUrl
+                safeWebUrl(notice.attachmentUrl)
               ) {
 
                 item.href =
-                  notice.attachmentUrl;
+                  safeWebUrl(notice.attachmentUrl);
 
                 item.target =
                   "_blank";
@@ -1558,7 +1473,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function loadActivities() {
 
-    requestJsonp(
+    requestJson(
       "activities",
       function (result) {
 
@@ -1587,7 +1502,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ) {
 
           console.error(
-            "활동소식 API 응답 오류",
+            "활동소식 JSON 응답 오류",
             result
           );
 
@@ -1651,7 +1566,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 "activity-image";
 
               image.src =
-                activity.imageUrl ||
+                safeWebUrl(activity.imageUrl) ||
                 FALLBACK_IMAGE;
 
               image.alt =
@@ -1782,7 +1697,7 @@ document.addEventListener("DOMContentLoaded", function () {
         elementId
       );
 
-    if (element) {
+    if (element && element.textContent.replace(/\s+/g, " ").trim() !== String(value).replace(/\s+/g, " ").trim()) {
 
       element.textContent =
         value;
@@ -1823,11 +1738,10 @@ document.addEventListener("DOMContentLoaded", function () {
    * 시작
    *************************************************/
 
-  loadSiteSettings();
+  loadSiteSettings().catch(console.error).finally(loadBanners);
 
   loadBusinesses();
 
-  loadBanners();
 
   loadNotices();
 
