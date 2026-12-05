@@ -1,5 +1,10 @@
 [
   {
+    "title": "신선한 식품과 기부 물품",
+    "activityDate": "2026-12-05",
+    "imageUrl": "images/admin/1bd66f76-582a-4f7e-9b00-22e299fd3301.png"
+  },
+  {
     "title": "따뜻한 지역 푸드뱅크 나눔 현장",
     "activityDate": "2026-12-05",
     "imageUrl": "images/admin/6cea2bc9-4267-4f17-b6f4-e7122f23cccf.png"
@@ -8,10 +13,5 @@
     "title": "따뜻한 지역 나눔 봉사 현장",
     "activityDate": "2026-12-05",
     "imageUrl": "images/admin/e0351b0b-5cbe-4afb-ab7c-98e2eaad6946.png"
-  },
-  {
-    "title": "신선한 식품과 기부 물품",
-    "activityDate": "2026-12-05",
-    "imageUrl": "images/admin/1bd66f76-582a-4f7e-9b00-22e299fd3301.png"
   }
 ]
