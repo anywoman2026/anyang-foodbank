@@ -19,13 +19,13 @@ check(()=>assert.throws(()=>validate('notices',[{...notices[0],attachments:Array
 check(()=>assert.equal(noticeAttachments(notices[0])[0].url,notices[0].attachmentUrl));
 check(()=>assert.equal(noticeAttachments({...notices[0],attachments:[file] }).length,2));
 check(()=>assert.equal(noticeAttachments({attachments:[{...file,url:'javascript:alert(1)'}]}).length,0));
-const env={OAUTH_CLIENT_ID:'test',OAUTH_CLIENT_SECRET:'test',SESSION_SECRET:'x'.repeat(50),ADMIN_GITHUB_IDS:'123',ADMIN_HOST:'test.example',GITHUB_TOKEN:'test',GITHUB_BRANCH:'cloudflare-migration'};
+const env={OAUTH_CLIENT_ID:'test',OAUTH_CLIENT_SECRET:'test',SESSION_SECRET:'x'.repeat(50),ADMIN_GITHUB_IDS:'123',ADMIN_HOST:'v0-3-development.anyang-foodbank.pages.dev',GITHUB_TOKEN:'test',GITHUB_BRANCH:'v0.3-development'};
 const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.SESSION_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
 const payload=Buffer.from(JSON.stringify({kind:'session',id:123,login:'tester',exp:Math.floor(Date.now()/1000)+600})).toString('base64url');
 const sig=Buffer.from(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(payload))).toString('base64url');
-const headers={Cookie:'__Host-fb_session='+payload+'.'+sig,Origin:'https://test.example','X-Admin-Request':'1','Content-Type':'application/octet-stream'};
+const headers={Cookie:'__Host-fb_session='+payload+'.'+sig,Origin:'https://v0-3-development.anyang-foodbank.pages.dev','X-Admin-Request':'1','Content-Type':'application/octet-stream'};
 let calls=[];globalThis.fetch=async(url,opts)=>{calls.push({url,opts});return Response.json({content:{sha:'b'.repeat(40)},commit:{sha:'c'.repeat(40)}});};
-const request=(h=headers,body=pdf,name='공개 자료.pdf')=>new Request('https://test.example/admin/api/attachment?filename='+encodeURIComponent(name),{method:'POST',headers:h,body});
+const request=(h=headers,body=pdf,name='공개 자료.pdf')=>new Request('https://v0-3-development.anyang-foodbank.pages.dev/admin/api/attachment?filename='+encodeURIComponent(name),{method:'POST',headers:h,body});
 let r=await onRequest({env,request:request()});check(()=>assert.equal(r.status,200));const result=await r.json();
 check(()=>assert.match(result.path,/^attachments\/[a-f0-9-]{36}\.pdf$/));check(()=>assert.equal(result.name,'공개 자료.pdf'));check(()=>assert.equal(result.size,pdf.length));
 check(()=>assert.equal(JSON.parse(calls[0].opts.body).branch,'v0.3-development'));check(()=>assert.equal(Buffer.from(JSON.parse(calls[0].opts.body).content,'base64').compare(Buffer.from(pdf)),0));

@@ -84,7 +84,13 @@ export function validate(name,v){
  for(const row of v){if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!fields[name].includes(k)))fail(400,'항목 형식 오류');for(const k of fields[name]){if(((name==='activities'&&['id','summary','images'].includes(k))||(name==='notices'&&['id','attachments'].includes(k)))&&row[k]===undefined)continue;if(name==='notices'&&k==='attachments'){validateAttachments(row);continue;}if(name==='activities'&&k==='images'){validateImages(row);continue;}if(k==='mainVisible'){if(typeof row[k]!=='boolean')fail(400,'노출 여부 오류')}else str(row[k],k)}if(name==='notices'&&row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(name==='activities'){if(row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(row.summary!==undefined&&row.summary.length>300)fail(400,'요약은 300자 이하로 입력하세요.');}if(!row.title.trim())fail(400,'제목을 입력하세요.');if(row.date!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date))fail(400,'날짜 형식 오류');if(row.activityDate&& !/^\d{4}-\d{2}-\d{2}$/.test(row.activityDate))fail(400,'날짜 형식 오류');if(name==='banners'&&!row.imageUrl)fail(400,'배너 사진을 등록하세요.');}
  }
 }
-async function gh(env,path,body){if(!env.GITHUB_TOKEN)fail(503,'GitHub 저장 권한 설정 필요');const branch='v0.3-development'; // Development writes never target production.
+export function storageBranch(env){
+ const branches={'v0-3-development.anyang-foodbank.pages.dev':'v0.3-development','ayfoodbank.kr':'cloudflare-migration','www.ayfoodbank.kr':'cloudflare-migration','anyang-foodbank.pages.dev':'cloudflare-migration'};
+ const expected=Object.hasOwn(branches,env.ADMIN_HOST)?branches[env.ADMIN_HOST]:null;
+ if(!expected||env.GITHUB_BRANCH!==expected)fail(503,'관리자 주소와 저장 브랜치 설정이 일치하지 않습니다.');
+ return expected;
+}
+async function gh(env,path,body){if(!env.GITHUB_TOKEN)fail(503,'GitHub 저장 권한 설정 필요');const branch=storageBranch(env);
 const url=`https://api.github.com/repos/anywoman2026/anyang-foodbank/contents/${path}${body?'':`?ref=${encodeURIComponent(branch)}`}`;const r=await fetch(url,{method:body?'PUT':'GET',redirect:'manual',headers:{Authorization:`Bearer ${env.GITHUB_TOKEN}`,Accept:'application/vnd.github+json','User-Agent':'AnyangFoodbankAdmin','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},...(body?{body:JSON.stringify({...body,branch})}:{})});if(!r.ok)fail(r.status===409||r.status===422?409:502,r.status===409||r.status===422?'다른 변경사항과 충돌했습니다. 다시 불러오세요.':`GitHub 요청 실패 (${r.status})`);return r.json()}
 async function bounded(req,max){const reader=req.body?.getReader();if(!reader)fail(400,'본문 없음');let total=0,parts=[];while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>max){await reader.cancel();fail(413,'파일 또는 데이터 크기 초과');}parts.push(value)}const all=new Uint8Array(total);let pos=0;for(const a of parts){all.set(a,pos);pos+=a.length}return all}
 export function imageType(a){if(a.length<16)return '';if(a[0]===255&&a[1]===216&&a[2]===255&&a.at(-2)===255&&a.at(-1)===217)return 'jpg';if([137,80,78,71,13,10,26,10].every((x,i)=>a[i]===x)&&utf.decode(a.subarray(12,16))==='IHDR')return 'png';if(utf.decode(a.subarray(0,4))==='RIFF'&&utf.decode(a.subarray(8,12))==='WEBP'&&new DataView(a.buffer,a.byteOffset,a.byteLength).getUint32(4,true)+8===a.length)return 'webp';return ''}
@@ -96,7 +102,7 @@ export async function onRequest(ctx){const {request,env}=ctx;try{
  if(!p.startsWith('/admin/api/')){if(request.method!=='GET'&&request.method!=='HEAD')fail(405,'허용하지 않는 요청');if(p==='/admin')return Response.redirect(u.origin+'/admin/',302);if(!['/admin/','/admin/index.html','/admin/app.js','/admin/style.css'].includes(p))fail(404,'찾을 수 없음');const r=await ctx.next();return new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...H}})}
  if(request.method!=='GET'&&(request.method!=='POST'||request.headers.get('Origin')!==u.origin||request.headers.get('X-Admin-Request')!=='1'))fail(403,'잘못된 요청');
  const name=p.slice('/admin/api/'.length);
- if(name==='me'&&request.method==='GET')return json({email});
+ if(name==='me'&&request.method==='GET')return json({email,branch:storageBranch(env)});
  if(name==='logout'&&request.method==='POST')return new Response(JSON.stringify({ok:true}),{headers:{...H,'Content-Type':'application/json','Set-Cookie':setCookie(SESSION,'',0)}});
  if(name==='image'&&request.method==='POST'){const a=await bounded(request,2*1024*1024);const ext=imageType(a);if(!ext)fail(400,'JPG, PNG, WebP 이미지만 허용됩니다.');const path=`images/admin/${crypto.randomUUID()}.${ext}`;const out=await gh(env,path,{message:'Admin: upload image',content:b64(a)});return json({path,commit:out.commit.sha});}
  if(name==='attachment'&&request.method==='POST'){
