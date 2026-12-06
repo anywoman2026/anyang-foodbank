@@ -50,12 +50,12 @@ function galleryItems(obj){return Array.isArray(obj.images)?obj.images.map(x=>({
 function syncGallery(obj,images){obj.images=images.map(x=>({...x}));obj.imageUrl=images[0]?.url||'';}
 function validateImageFiles(files,existingCount){
  if(!files.length)throw Error('사진을 먼저 선택하세요.');
- if(existingCount+files.length>12)throw Error('사진은 최대 12장까지 등록할 수 있습니다.');
+ if(existingCount+files.length>10)throw Error('사진은 최대 10장까지 등록할 수 있습니다.');
  for(const f of files){if(f.size>2*1024*1024)throw Error(f.name+': 2MB 이하 사진만 가능합니다.');if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error(f.name+': JPG, PNG, WebP만 가능합니다.');}
 }
 function galleryControl(obj){
  const wrap=el('section',undefined,'gallery-editor'),list=el('div',undefined,'gallery-list');let images=galleryItems(obj);
- wrap.append(el('h3','활동 사진'),el('p','첫 번째 사진이 목록의 대표 사진입니다. 최대 12장, 사진 한 장당 2MB까지 등록할 수 있습니다.','hint'),list);
+ wrap.append(el('h3','활동 사진'),el('p','첫 번째 사진이 목록의 대표 사진입니다. 최대 10장, 사진 한 장당 2MB까지 등록할 수 있습니다.','hint'),list);
  function changed(){syncGallery(obj,images);mark();}
  function draw(){
   list.replaceChildren();if(!images.length)list.append(el('p','등록된 사진이 없습니다.','hint'));

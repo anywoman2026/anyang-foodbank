@@ -45,7 +45,7 @@ async function oauth(request,env,u){config(env);const p=u.pathname, callback=u.o
 function validURL(v){return v===''||(/^https:\/\/[^\s]+$/i.test(v))||(/^(images|attachments)\/[a-zA-Z0-9_/-]+\.[a-zA-Z0-9]+$/.test(v)&&!v.includes('..'))}
 export function validateImages(row){
  const images=row.images;
- if(!Array.isArray(images)||images.length>12)fail(400,'사진은 최대 12장까지 등록할 수 있습니다.');
+ if(!Array.isArray(images)||images.length>10)fail(400,'사진은 최대 10장까지 등록할 수 있습니다.');
  for(const image of images){
   if(!image||typeof image!=='object'||Array.isArray(image)||Object.keys(image).some(k=>!['url','alt','caption'].includes(k)))fail(400,'사진 정보 형식 오류');
   if(typeof image.url!=='string'||!image.url||image.url.length>2000||!validURL(image.url))fail(400,'사진 경로 형식 오류');

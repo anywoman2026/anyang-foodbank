@@ -2463,3 +2463,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #b56b
 .notice-attachments{margin-top:32px;padding-top:24px;border-top:1px solid #e0e7df}
 .notice-attachments h2{font-size:1.1rem;margin-bottom:16px}
 .notice-attachments .button{white-space:normal;overflow-wrap:anywhere}
+
+/* Keep notice and activity search fields usable on narrow screens. */
+.activity-search input[type="search"]{width:100%;min-width:0}
+@media(max-width:600px){
+ .activity-search>div{flex-direction:column;align-items:stretch}
+ .activity-search input[type="search"]{flex:none;min-height:48px}
+ .activity-search button{width:100%;min-height:48px}
+ .notice-full-list .notice-item{padding:20px 16px}
+ .notice-full-list .notice-title{font-size:18px}
+ .activity-back{flex-wrap:wrap;gap:16px}
+ .notice-attachments .button{max-width:100%;line-height:1.6;text-align:left}
+}

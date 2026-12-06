@@ -14,8 +14,9 @@ check(()=>validate('activities',[{...row,imageUrl:'',images:[]}]))
 check(()=>assert.deepEqual(activityImages(rows[0]),[{url:rows[0].imageUrl,alt:rows[0].title,caption:''}]));
 check(()=>assert.equal(activityImages({...row,images:[]}).length,0));
 check(()=>assert.deepEqual(activityImages(row),row.images));
-for(const images of [null,'x',Array.from({length:13},(_,i)=>photo('images/a'+i+'.jpg')),[photo(),photo()],[{...photo(),url:'javascript:alert(1)'}],[{...photo(),url:'images/../secret.jpg'}],[{...photo(),alt:'a'.repeat(301)}],[{...photo(),caption:3}],[{...photo(),secret:'x'}]])check(()=>assert.throws(()=>validate('activities',[{...row,images}])));
+for(const images of [null,'x',Array.from({length:11},(_,i)=>photo('images/a'+i+'.jpg')),[photo(),photo()],[{...photo(),url:'javascript:alert(1)'}],[{...photo(),url:'images/../secret.jpg'}],[{...photo(),alt:'a'.repeat(301)}],[{...photo(),caption:3}],[{...photo(),secret:'x'}]])check(()=>assert.throws(()=>validate('activities',[{...row,images}])));
 check(()=>assert.throws(()=>validate('activities',[{...row,imageUrl:'images/wrong.jpg'}])));
+check(()=>validate('activities',[{...row,imageUrl:'images/a0.jpg',images:Array.from({length:10},(_,i)=>photo('images/a'+i+'.jpg'))}]));
 check(()=>assert.equal(validateRows([row])[0],row));
 check(()=>assert.throws(()=>validateRows([{...row,images:[{url:'x'}]}])));
 check(()=>assert.equal(readFileSync('data/activities.json','utf8'),baseline['data/activities.json']));
@@ -81,7 +82,7 @@ async function uploadTest(fail=Infinity,files=[makeFile(),makeFile()]){
 }
 await uploadTest();check(()=>assert.equal(context.subject.images.length,2));check(()=>assert.equal(context.subject.imageUrl,'images/admin/upload-1.jpg'));check(()=>assert.equal(requests,2));
 const fileInput=await uploadTest(2);check(()=>assert.equal(context.subject.images.length,1));check(()=>assert.equal(fileInput.value,''));check(()=>assert.match(ids.status.textContent,/2장 중 1장 업로드 완료/));
-await uploadTest(Infinity,Array.from({length:13},makeFile));check(()=>assert.equal(requests,0));check(()=>assert.match(ids.status.textContent,/최대 12장/));
+await uploadTest(Infinity,Array.from({length:11},makeFile));check(()=>assert.equal(requests,0));check(()=>assert.match(ids.status.textContent,/최대 10장/));
 await uploadTest(Infinity,[new File(['x'],'fake.gif',{type:'image/gif'})]);check(()=>assert.equal(requests,0));
 check(()=>assert.equal(vm.runInContext('busy',context),false));
 check(()=>assert.equal(vm.runInContext('dirty',context),true));
