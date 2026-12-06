@@ -2423,3 +2423,55 @@ button:focus-visible {
   }
 
 }
+/* v0.3: clearer reading rhythm, keyboard focus and activity navigation */
+body{overflow-wrap:break-word}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #b56b0c;outline-offset:4px}
+.skip-link{position:fixed;left:16px;top:-100px;z-index:2000;background:#fff;color:#285a35;border:2px solid #285a35;border-radius:8px;padding:12px 18px}.skip-link:focus{top:12px}
+.button,.contact-action{min-height:46px}.section-heading p,.quick-card-content p{line-height:1.8}
+.news-layout{grid-template-columns:minmax(240px, .85fr) minmax(0,2.15fr);gap:32px}
+.news-panel-header{position:relative;border-bottom-color:#d7e3d8;padding-bottom:20px}
+.news-panel-header>div>span{color:#397548}.news-panel-header h3{font-size:25px}
+.section-more{position:absolute;right:0;bottom:18px;min-height:40px;display:inline-flex;align-items:center;gap:8px;color:#285a35;font-size:14px;font-weight:700}
+.news-panel-header .section-more span{color:inherit;letter-spacing:0;font-size:18px}
+.activity-card{display:flex;flex-direction:column;border-color:#e1e7df;box-shadow:0 4px 18px rgba(31,65,38,.04);transition:border-color .18s,box-shadow .18s}
+.activity-card:hover{transform:none;border-color:#a3bea8;box-shadow:0 8px 24px rgba(31,65,38,.09)}
+.activity-card:focus-within{border-color:#397548;box-shadow:0 0 0 2px #edf5ef}
+.activity-image-wrap{display:block;overflow:hidden;aspect-ratio:3/2;background:#edf5ef}
+.activity-image{display:block;width:100%;height:100%;object-fit:cover}
+.activity-body{display:flex;flex-direction:column;flex:1;padding:20px;gap:12px}
+.activity-date,.notice-date{font-size:13px;color:#627267}
+.activity-title{font-size:18px;font-weight:700;line-height:1.6;letter-spacing:-.3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.activity-title a:hover{color:#285a35;text-decoration:underline;text-underline-offset:4px}
+.activity-content{color:#59635b;font-size:15px;line-height:1.8;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.activity-read-more{margin-top:auto;padding-top:6px;color:#285a35;font-size:14px;font-weight:700}
+.activity-main{max-width:1180px}.activity-main .detail-heading{margin-bottom:24px}.breadcrumbs{font-size:14px;color:#59635b;margin-bottom:20px}
+.activity-search{margin:28px 0 24px;max-width:620px}.activity-search label{display:block;font-size:15px;font-weight:700;margin-bottom:8px}.activity-search>div{display:flex;gap:10px}.activity-search input{flex:1;min-width:0;min-height:48px;padding:10px 16px;font:inherit;border:1px solid #becfbe;border-radius:8px;background:#fff}.activity-search button{border:0;cursor:pointer;white-space:nowrap}
+.activity-list-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.activity-pagination{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:32px}.activity-pagination a{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border:1px solid #cbd9cd;border-radius:8px;color:#285a35}
+.activity-article{max-width:820px;margin:30px auto 0}.activity-article-header{margin-bottom:30px;padding-bottom:26px;border-bottom:1px solid #dce4dc}.activity-article h1{font-size:clamp(26px,4vw,38px);line-height:1.5;letter-spacing:-.5px;margin:14px 0 18px;overflow-wrap:anywhere}.activity-article time{color:#627267;font-size:15px}.activity-detail-image{display:block;width:100%;height:auto;max-height:720px;object-fit:contain;background:#f5f7f3;border-radius:12px;margin-bottom:32px}.activity-full-content{white-space:pre-wrap;font-size:18px;line-height:2;overflow-wrap:anywhere}.activity-adjacent{max-width:820px;margin:44px auto 0;display:grid;border-top:1px solid #dce4dc}.activity-adjacent a{padding:18px 8px;border-bottom:1px solid #dce4dc;color:#285a35;overflow-wrap:anywhere}.activity-back{display:flex;justify-content:center;align-items:center;gap:24px;margin-top:40px}.activity-back>.button{background:#285a35;color:#fff}
+.news-empty{grid-column:1/-1;padding:30px 10px;color:#59635b}
+@media(max-width:1000px){.news-layout{grid-template-columns:1fr}.notice-list{margin-bottom:12px}.activity-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.activity-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.activity-body{padding:18px}.activity-full-content{font-size:17px;line-height:1.95}.section-heading h2{line-height:1.45}}
+@media(max-width:520px){.activity-grid{grid-template-columns:1fr}.activity-title{-webkit-line-clamp:unset}.activity-main .detail-heading{padding-bottom:24px}.activity-article-header{margin-bottom:24px}.activity-article h1{font-size:27px}.section-more{font-size:13px}.activity-body{padding:20px}.activity-detail-image{border-radius:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.activity-card:hover .activity-image{transform:none}}
+/* Full photo sets retain original proportions and meaningful captions. */
+.activity-photo{margin:0 0 32px}.activity-photo .activity-detail-image{margin-bottom:12px}.activity-photo figcaption{font-size:15px;line-height:1.7;color:#59635b;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Notice reading and attachments share the existing green design. */
+.notice-full-list .notice-item{display:block;padding:24px;border:1px solid var(--border,#e0e7df);border-radius:16px;background:#fff;text-decoration:none;color:inherit;min-width:0;overflow-wrap:anywhere}
+.notice-full-list .notice-title{display:block;font-size:1.2rem;line-height:1.6;margin:6px 0}
+.notice-full-list .notice-content{line-height:1.8;margin-bottom:0}
+.notice-attachments{margin-top:32px;padding-top:24px;border-top:1px solid #e0e7df}
+.notice-attachments h2{font-size:1.1rem;margin-bottom:16px}
+.notice-attachments .button{white-space:normal;overflow-wrap:anywhere}
+
+/* Keep notice and activity search fields usable on narrow screens. */
+.activity-search input[type="search"]{width:100%;min-width:0}
+@media(max-width:600px){
+ .activity-search>div{flex-direction:column;align-items:stretch}
+ .activity-search input[type="search"]{flex:none;min-height:48px}
+ .activity-search button{width:100%;min-height:48px}
+ .notice-full-list .notice-item{padding:20px 16px}
+ .notice-full-list .notice-title{font-size:18px}
+ .activity-back{flex-wrap:wrap;gap:16px}
+ .notice-attachments .button{max-width:100%;line-height:1.6;text-align:left}
+}
