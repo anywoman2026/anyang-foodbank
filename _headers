@@ -1,0 +1,4 @@
+/attachments/*
+  Content-Disposition: attachment
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: sandbox

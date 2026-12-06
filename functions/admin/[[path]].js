@@ -1,7 +1,7 @@
 const files = ['site-settings','businesses','banners','notices','activities','guide','donation'];
 const settings = ['기관명','운영단체','대표문구','설립목적','연혁1984','연혁2000','연혁푸드뱅크','실적기준연도','연간봉사회수','연간봉사인원','연간봉사시간','누계기준기간','누계봉사회수','누계봉사인원','누계봉사시간','주소','전화번호','팩스번호','이메일','운영시간','네이버지도URL','지도주소'];
 const numbers = settings.filter(k=> /봉사(회수|인원|시간)$/.test(k));
-const fields = {guide:['title','content'],donation:['title','content'],businesses:['number','title','description','mainVisible'],banners:['title','activityDate','imageUrl'],notices:['date','title','content','attachmentUrl','id'],activities:['activityDate','title','content','imageUrl','id','summary','images']};
+const fields = {guide:['title','content'],donation:['title','content'],businesses:['number','title','description','mainVisible'],banners:['title','activityDate','imageUrl'],notices:['date','title','content','attachmentUrl','id','attachments'],activities:['activityDate','title','content','imageUrl','id','summary','images']};
 const H={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
 function json(x,status=200){return new Response(JSON.stringify(x),{status,headers:{...H,'Content-Type':'application/json; charset=utf-8'}})}
 function fail(s,m){throw Object.assign(new Error(m),{status:s})}
@@ -54,6 +54,26 @@ export function validateImages(row){
  if(new Set(images.map(x=>x.url)).size!==images.length)fail(400,'동일한 사진 경로가 중복됩니다.');
  if(row.imageUrl!==(images[0]?.url||''))fail(400,'첫 번째 사진과 대표 사진이 일치하지 않습니다.');
 }
+
+export function attachmentType(name,a){
+ if(typeof name!=='string'||name.length>180||/[\x00-\x1f\x7f/\\]/.test(name))fail(400,'파일 이름 형식 오류');
+ const ext=name.split('.').pop().toLowerCase(),sig=Array.from(a.slice(0,12));
+ const starts=bytes=>bytes.every((b,i)=>sig[i]===b);
+ const allowed={pdf:()=>starts([37,80,68,70,45]),hwp:()=>starts([208,207,17,224,161,177,26,225]),doc:()=>starts([208,207,17,224,161,177,26,225]),xls:()=>starts([208,207,17,224,161,177,26,225]),ppt:()=>starts([208,207,17,224,161,177,26,225]),hwpx:()=>starts([80,75,3,4]),docx:()=>starts([80,75,3,4]),xlsx:()=>starts([80,75,3,4]),pptx:()=>starts([80,75,3,4]),jpg:()=>starts([255,216,255]),jpeg:()=>starts([255,216,255]),png:()=>starts([137,80,78,71,13,10,26,10]),webp:()=>starts([82,73,70,70])&&sig.slice(8,12).join(',')==='87,69,66,80'};
+ if(!a.length||a.length>5*1024*1024)fail(400,'첨부파일은 5MB 이하로 등록하세요.');
+ if(!allowed[ext]||!Object.hasOwn(allowed,ext)||!allowed[ext]())fail(400,'허용된 문서·이미지 파일 형식과 확장자가 일치하지 않습니다.');return ext;
+}
+export function validateAttachments(row){
+ if(row.attachments===undefined)return;
+ if(!Array.isArray(row.attachments)||row.attachments.length+(row.attachmentUrl?1:0)>5)fail(400,'첨부파일은 기존 링크를 포함해 최대 5개입니다.');
+ const urls=[];for(const file of row.attachments){
+  if(!file||typeof file!=='object'||Array.isArray(file)||Object.keys(file).some(k=>!['url','name','size'].includes(k)))fail(400,'첨부파일 정보 형식 오류');
+  if(typeof file.url!=='string'||!/^attachments\/[a-f0-9-]{36}\.(pdf|hwp|hwpx|doc|docx|xls|xlsx|ppt|pptx|jpg|jpeg|png|webp)$/.test(file.url))fail(400,'첨부파일 경로 오류');
+  if(typeof file.name!=='string'||!file.name.trim()||file.name.length>180||/[\x00-\x1f\x7f/\\]/.test(file.name))fail(400,'첨부파일 이름 오류');
+  if(!Number.isSafeInteger(file.size)||file.size<1||file.size>5*1024*1024)fail(400,'첨부파일 크기 오류');urls.push(file.url);
+ }if(new Set(urls).size!==urls.length)fail(400,'첨부파일 경로가 중복됩니다.');
+}
+
 export function validate(name,v){
  const str=(x,k)=>{if(typeof x!=='string'||x.length>10000)fail(400,`잘못된 항목: ${k}`);if(/Url$|URL$/.test(k)&&!validURL(x))fail(400,'HTTPS 또는 허용된 내부 파일 경로를 사용하세요.');};
  if(name==='site-settings'){
@@ -61,7 +81,7 @@ export function validate(name,v){
  for(const k of settings){if(numbers.includes(k)){if(!Number.isSafeInteger(v[k])||v[k]<0)fail(400,`숫자 오류: ${k}`)}else str(v[k],k)}
  }else{
  if(!Array.isArray(v)||v.length>200)fail(400,'최대 200개 항목');if(['activities','notices'].includes(name)){const ids=v.map(x=>x?.id).filter(x=>x!==undefined);if(new Set(ids).size!==ids.length)fail(400,'게시물 주소가 중복됩니다.');}
- for(const row of v){if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!fields[name].includes(k)))fail(400,'항목 형식 오류');for(const k of fields[name]){if(((name==='activities'&&['id','summary','images'].includes(k))||(name==='notices'&&k==='id'))&&row[k]===undefined)continue;if(name==='activities'&&k==='images'){validateImages(row);continue;}if(k==='mainVisible'){if(typeof row[k]!=='boolean')fail(400,'노출 여부 오류')}else str(row[k],k)}if(name==='notices'&&row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(name==='activities'){if(row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(row.summary!==undefined&&row.summary.length>300)fail(400,'요약은 300자 이하로 입력하세요.');}if(!row.title.trim())fail(400,'제목을 입력하세요.');if(row.date!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date))fail(400,'날짜 형식 오류');if(row.activityDate&& !/^\d{4}-\d{2}-\d{2}$/.test(row.activityDate))fail(400,'날짜 형식 오류');if(name==='banners'&&!row.imageUrl)fail(400,'배너 사진을 등록하세요.');}
+ for(const row of v){if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!fields[name].includes(k)))fail(400,'항목 형식 오류');for(const k of fields[name]){if(((name==='activities'&&['id','summary','images'].includes(k))||(name==='notices'&&['id','attachments'].includes(k)))&&row[k]===undefined)continue;if(name==='notices'&&k==='attachments'){validateAttachments(row);continue;}if(name==='activities'&&k==='images'){validateImages(row);continue;}if(k==='mainVisible'){if(typeof row[k]!=='boolean')fail(400,'노출 여부 오류')}else str(row[k],k)}if(name==='notices'&&row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(name==='activities'){if(row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(row.summary!==undefined&&row.summary.length>300)fail(400,'요약은 300자 이하로 입력하세요.');}if(!row.title.trim())fail(400,'제목을 입력하세요.');if(row.date!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date))fail(400,'날짜 형식 오류');if(row.activityDate&& !/^\d{4}-\d{2}-\d{2}$/.test(row.activityDate))fail(400,'날짜 형식 오류');if(name==='banners'&&!row.imageUrl)fail(400,'배너 사진을 등록하세요.');}
  }
 }
 async function gh(env,path,body){if(!env.GITHUB_TOKEN)fail(503,'GitHub 저장 권한 설정 필요');const branch='v0.3-development'; // Development writes never target production.
@@ -79,6 +99,12 @@ export async function onRequest(ctx){const {request,env}=ctx;try{
  if(name==='me'&&request.method==='GET')return json({email});
  if(name==='logout'&&request.method==='POST')return new Response(JSON.stringify({ok:true}),{headers:{...H,'Content-Type':'application/json','Set-Cookie':setCookie(SESSION,'',0)}});
  if(name==='image'&&request.method==='POST'){const a=await bounded(request,2*1024*1024);const ext=imageType(a);if(!ext)fail(400,'JPG, PNG, WebP 이미지만 허용됩니다.');const path=`images/admin/${crypto.randomUUID()}.${ext}`;const out=await gh(env,path,{message:'Admin: upload image',content:b64(a)});return json({path,commit:out.commit.sha});}
+ if(name==='attachment'&&request.method==='POST'){
+ if(request.headers.get('Content-Type')!=='application/octet-stream')fail(415,'파일 바이너리 요청 필요');
+ const filename=u.searchParams.get('filename'),a=await bounded(request,5*1024*1024),ext=attachmentType(filename,a);
+ const path=`attachments/${crypto.randomUUID()}.${ext}`,out=await gh(env,path,{message:'Admin: upload attachment',content:b64(a)});
+ return json({path,name:filename,size:a.length,commit:out.commit.sha});
+ }
  if(!files.includes(name))fail(404,'허용되지 않은 데이터');const path=`data/${name}.json`;
  if(request.method==='GET'){const out=await gh(env,path);return json({data:JSON.parse(utf.decode(decode(out.content.replace(/\s/g,'')))),sha:out.sha});}
  if(request.method==='POST'){if(!request.headers.get('Content-Type')?.startsWith('application/json'))fail(415,'JSON 요청 필요');let body;try{body=JSON.parse(utf.decode(await bounded(request,750000)))}catch(e){if(e.status)throw e;fail(400,'JSON 오류')};if(!body||!/^[a-f0-9]{40}$/i.test(body.sha||''))fail(400,'파일 버전 오류');validate(name,body.data);const out=await gh(env,path,{message:`Admin: update ${name}`,sha:body.sha,content:b64(new TextEncoder().encode(JSON.stringify(body.data,null,2)+'\n'))});return json({sha:out.content.sha,commit:out.commit.sha});}

@@ -1,4 +1,4 @@
-import {noticeId,noticeHref,selectPage,attachmentHref} from './notice-model.mjs';
+import {noticeId,noticeHref,selectPage,noticeAttachments} from './notice-model.mjs';
 import {loadNoticeData,renderNoticeRows} from './notice-ui.js';
 import {element} from './activity-ui.js';
 const container=document.getElementById('notices-content'),status=document.getElementById('notice-status'),params=new URLSearchParams(location.search);
@@ -18,8 +18,10 @@ function detail(rows){
  const article=element('article',undefined,'activity-article'),header=element('header',undefined,'activity-article-header');
  header.append(element('p','공지사항','section-label'),element('h1',item.title));const date=element('time',item.date);if(/^\d{4}-\d{2}-\d{2}$/.test(item.date))date.dateTime=item.date;header.append(date);
  article.append(header,element('div',item.content,'activity-full-content'));
- const href=attachmentHref(item.attachmentUrl);
- if(href){const files=element('section',undefined,'notice-attachments');files.append(element('h2','첨부파일'));const a=link('첨부파일 열기 · 다운로드 (새 창)',href);a.className='button';a.target='_blank';a.rel='noopener noreferrer';files.append(a,element('p','기존 외부 첨부파일은 원본 제공처에서 열립니다.','hint'));article.append(files);}
+ const attachments=noticeAttachments(item);
+ if(attachments.length){const files=element('section',undefined,'notice-attachments');files.append(element('h2','첨부파일'));
+ attachments.forEach(file=>{const row=element('p'),a=link(file.name,file.url);a.className='button';a.rel='noopener noreferrer';if(file.legacy)a.target='_blank';else a.download=file.name;row.append(a);if(file.size)row.append(element('span',` · ${Math.ceil(file.size/1024).toLocaleString()}KB`));files.append(row);});
+ if(attachments.some(f=>f.legacy))files.append(element('p','기존 외부 첨부파일은 원본 제공처에서 열립니다.','hint'));article.append(files);}
  container.append(article);const adjacent=element('nav',undefined,'activity-adjacent');adjacent.setAttribute('aria-label','다른 공지사항');if(index>0)adjacent.append(link('이전 공지: '+rows[index-1].title,noticeHref(rows[index-1])));if(index<rows.length-1)adjacent.append(link('다음 공지: '+rows[index+1].title,noticeHref(rows[index+1])));container.append(adjacent);
 }
 loadNoticeData().then(rows=>document.body.dataset.notices==='detail'?detail(rows):list(rows)).catch(()=>{status.textContent='공지사항을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';const retry=element('button','다시 불러오기','button button-primary');retry.type='button';retry.addEventListener('click',()=>location.reload());container.append(retry);});
