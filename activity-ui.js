@@ -29,7 +29,7 @@ export function renderActivityCards(container, items) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(item.activityDate)) date.dateTime=item.activityDate;
     const title=element('h3',undefined,'activity-title'), link=element('a',item.title);
     link.href=activityHref(item);title.append(link);
-    const more=element('span','자세히 읽기 →','activity-read-more');more.setAttribute('aria-hidden','true');
+    const more=element('a','자세히 읽기 →','activity-read-more');more.href=activityHref(item);more.setAttribute('aria-label',item.title+' 자세히 읽기');
     body.append(date,title,element('p',summary(item),'activity-content'),more);
     card.append(imageLink,body);return card;
   }));
