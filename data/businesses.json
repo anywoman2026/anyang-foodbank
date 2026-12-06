@@ -1,20 +1,26 @@
 [
   {
+    "number": "04",
+    "title": "[테스트] 지역사회 식품 나눔 지원사업",
+    "description": "지역 내 기업, 소상공인 및 개인으로부터 식품과 생활용품을 기부받아 도움이 필요한 이웃에게 전달하고, 지역사회 나눔문화 확산에 기여합니다.",
+    "mainVisible": true
+  },
+  {
     "number": "01",
     "title": "기부식품 제공사업",
     "description": "기부받은 식품과 생활용품을 필요한 이웃에게 전달합니다.",
     "mainVisible": true
   },
   {
-    "number": "02",
-    "title": "지역사회 나눔",
-    "description": "지역사회와 함께 다양한 나눔 활동을 진행합니다.",
-    "mainVisible": true
-  },
-  {
     "number": "03",
     "title": "자원봉사 활동",
     "description": "자원봉사자와 함께 따뜻한 지역사회를 만들어갑니다.",
+    "mainVisible": true
+  },
+  {
+    "number": "02",
+    "title": "지역사회 나눔",
+    "description": "지역사회와 함께 다양한 나눔 활동을 진행합니다.",
     "mainVisible": true
   }
 ]
