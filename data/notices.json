@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-12-06",
+    "title": "[개발 검증] 첨부파일 업로드 테스트",
+    "content": "첨부파일 업로드와 다운로드 검증용 임시 공지입니다. 검증 후 게시물은 정리합니다.",
+    "attachmentUrl": "",
+    "id": "25138dbe-98c9-4128-9aab-10a5d81da7c0",
+    "attachments": [
+      {
+        "url": "attachments/0bb9730f-e089-4ce7-9850-009a8112d075.pdf",
+        "name": "이미자 실적확인서.pdf",
+        "size": 1106192
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "2025년 예산 및 후원품 결산보고서",
     "content": "2025년 예산 및 후원품에 대한 결산 보고서를 게시합니다!",
     "attachmentUrl": "https://download.blog.naver.com/open/3faa239081dddb072ac4aa98a44f3a4de6b04ba30a/EFsQa7dLxL3O9dJaLuoSggWaFwbSq-VobkMMLWk-kwIpHuW_VXsh7_u7DodigiggxTmaeUSruD8Z3QhMeLg9ZiGAsisANEQ5HnnWxA/2025%EB%85%84%20%EC%95%88%EC%96%91%ED%91%B8%EB%93%9C%EB%B1%85%ED%81%AC%20%EA%B2%B0%EC%82%B0%EC%84%9C.xlsx",
