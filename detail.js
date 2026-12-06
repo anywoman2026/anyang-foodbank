@@ -13,6 +13,6 @@
  container.replaceChildren(...rows.map(row=>{const s=document.createElement('section');s.className='detail-section';const h=document.createElement('h2'),p=document.createElement('p');h.textContent=row.title;p.textContent=row.content;s.append(h,p);return s;}));status.textContent=rows.length?'':'안내 내용을 준비 중입니다. 자세한 사항은 문의해 주세요.';
  }).catch(()=>{status.textContent='안내 내용을 불러오지 못했습니다. 새로고침하거나 아래 연락처로 문의해 주세요.';});
  get('/data/site-settings.json').then(s=>{
- const set=(id,t)=>{if(typeof t==='string')document.getElementById(id).textContent=t;};set('organizationName',s['기관명']);set('footerOrganizationName',s['기관명']);if(s['운영단체'])set('footerOperatingOrganization','운영단체 '+s['운영단체']);set('detail-hours',s['운영시간']);set('detail-address',s['주소']);const number=String(s['전화번호']||'').replace(/[^0-9+]/g,'');if(number){const a=document.getElementById('detail-phone');a.textContent='전화 문의 '+s['전화번호'];a.href='tel:'+number;}
+ const set=(id,t)=>{if(typeof t==='string'&&document.getElementById(id))document.getElementById(id).textContent=t;};set('organizationName',s['기관명']);set('footerOrganizationName',s['기관명']);if(s['운영단체'])set('footerOperatingOrganization','운영단체 '+s['운영단체']);set('detail-hours',s['운영시간']);set('detail-address',s['주소']);const number=String(s['전화번호']||'').replace(/[^0-9+]/g,'');if(number&&document.getElementById('detail-phone')){const a=document.getElementById('detail-phone');a.textContent='전화 문의 '+s['전화번호'];a.href='tel:'+number;}
  }).catch(()=>{});
 })();
