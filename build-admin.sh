@@ -8,3 +8,4 @@ cp detail.js detail.css activity-model.mjs activity-ui.js activities.js notice-m
 for p in attachments favicon.ico robots.txt sitemap.xml _headers _redirects; do
   if [ -e "$p" ]; then cp -R "$p" dist/; fi
 done
+node build-seo.mjs
