@@ -780,8 +780,8 @@ document.addEventListener("DOMContentLoaded", function () {
           "hero-buttons";
 
         buttons.innerHTML =
-          '<a href="#donation" class="button button-primary">기부 안내</a>' +
-          '<a href="#guide" class="button hero-outline">이용 안내</a>';
+          '<a href="/donation/" class="button button-primary">기부 안내</a>' +
+          '<a href="/guide/" class="button hero-outline">이용 안내</a>';
 
 
         /*************************************************
