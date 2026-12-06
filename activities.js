@@ -1,4 +1,4 @@
-import {activityId, activityHref, selectPage} from './activity-model.mjs';
+import {activityId, activityHref, selectPage, activityImages} from './activity-model.mjs';
 import {loadActivityData, renderActivityCards, element, activityImage} from './activity-ui.js';
 const container=document.getElementById('activities-content'), status=document.getElementById('activity-status');
 const params=new URLSearchParams(location.search);
@@ -26,8 +26,16 @@ function detail(rows) {
   const article=element('article',undefined,'activity-article');
   const header=element('header',undefined,'activity-article-header');header.append(element('p','나눔의 기록','section-label'),element('h1',item.title));
   const date=element('time',item.activityDate);if(/^\d{4}-\d{2}-\d{2}$/.test(item.activityDate))date.dateTime=item.activityDate;header.append(date);
-  const image=activityImage(item,false);image.className='activity-detail-image';
-  article.append(header,image,element('div',item.content,'activity-full-content'));
+  article.append(header);
+  const photos=activityImages(item);
+  photos.forEach((photo,index)=>{
+    const figure=element('figure',undefined,'activity-photo');
+    const image=activityImage({...item,imageUrl:photo.url,title:photo.alt||item.title},index>0);image.className='activity-detail-image';
+    figure.append(image);
+    if(photo.caption.trim())figure.append(element('figcaption',photo.caption));
+    article.append(figure);
+  });
+  article.append(element('div',item.content,'activity-full-content'));
   container.append(article);
   const adjacent=element('nav',undefined,'activity-adjacent');adjacent.setAttribute('aria-label','다른 활동소식');
   if(index>0)adjacent.append(anchor('이전 소식: '+rows[index-1].title,activityHref(rows[index-1])));

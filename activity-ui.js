@@ -1,4 +1,4 @@
-import {activityHref, summary, imageUrl, validateRows} from './activity-model.mjs';
+import {activityHref, summary, imageUrl, validateRows, activityImages} from './activity-model.mjs';
 export async function loadActivityData() {
   const response = await fetch('/data/activities.json', {cache:'no-cache', signal:AbortSignal.timeout(10000)});
   if (!response.ok) throw Error('HTTP '+response.status);
@@ -23,7 +23,7 @@ export function renderActivityCards(container, items) {
     const card=element('article',undefined,'activity-card');
     const imageLink=element('a',undefined,'activity-image-wrap'); imageLink.href=activityHref(item);
     imageLink.tabIndex=-1; imageLink.setAttribute('aria-hidden','true');
-    imageLink.append(activityImage(item));
+    const cover=activityImages(item)[0];imageLink.append(activityImage({...item,imageUrl:cover?.url||'',title:cover?.alt||item.title}));
     const body=element('div',undefined,'activity-body');
     const date=element('time',item.activityDate,'activity-date');
     if (/^\d{4}-\d{2}-\d{2}$/.test(item.activityDate)) date.dateTime=item.activityDate;
