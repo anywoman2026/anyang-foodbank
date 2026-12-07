@@ -12,3 +12,4 @@ for f in naver*.html google*.html; do
   if [ -e "$f" ]; then cp "$f" dist/; fi
 done
 node build-seo.mjs
+cp activity-links.mjs dist/
