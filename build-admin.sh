@@ -13,3 +13,4 @@ for f in naver*.html google*.html; do
 done
 node build-seo.mjs
 cp activity-links.mjs dist/
+node build-icons.mjs
