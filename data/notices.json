@@ -3,21 +3,42 @@
     "date": "2026-12-06",
     "title": "2025년 예산 및 후원품 결산보고서",
     "content": "2025년 예산 및 후원품에 대한 결산 보고서를 게시합니다!",
-    "attachmentUrl": "https://download.blog.naver.com/open/3faa239081dddb072ac4aa98a44f3a4de6b04ba30a/EFsQa7dLxL3O9dJaLuoSggWaFwbSq-VobkMMLWk-kwIpHuW_VXsh7_u7DodigiggxTmaeUSruD8Z3QhMeLg9ZiGAsisANEQ5HnnWxA/2025%EB%85%84%20%EC%95%88%EC%96%91%ED%91%B8%EB%93%9C%EB%B1%85%ED%81%AC%20%EA%B2%B0%EC%82%B0%EC%84%9C.xlsx",
-    "id": "bcefba46-4edf-5206-b7fa-1b6aae777f7f"
+    "attachmentUrl": "",
+    "id": "bcefba46-4edf-5206-b7fa-1b6aae777f7f",
+    "attachments": [
+      {
+        "url": "attachments/ba9b1d91-ec94-4d94-b7b0-ddc1ca6ac96c.xlsx",
+        "name": "2025년 안양푸드뱅크 결산서.xlsx",
+        "size": 1728328
+      }
+    ]
   },
   {
     "date": "2026-01-02",
     "title": "2025년도 기부식품 제공내역",
     "content": "2025년 기부식품 제공현황입니다.\n\n첨부파일을 확인하세요^^",
-    "attachmentUrl": "https://download.blog.naver.com/open/d742cb706c5c5de9cc23417141a8d1ab055ba870/EFsQa7dLxL3O9dpbLuoSggWaFwbSq-VobkMMLWk-kwIpHuW_VXsh7_u_DIZhhi4lxTzxfgH-yj8Z3QhMVbm264O8qp5YizLpumgdUw/2025%EB%85%84%20%EC%95%88%EC%96%91%ED%91%B8%EB%93%9C%EB%B1%85%ED%81%AC%20%EC%A0%9C%EA%B3%B5%ED%98%84%ED%99%A9.xlsx",
-    "id": "7ff92e7d-5823-5f56-92c6-96669c19c73d"
+    "attachmentUrl": "",
+    "id": "7ff92e7d-5823-5f56-92c6-96669c19c73d",
+    "attachments": [
+      {
+        "url": "attachments/6f59853a-64cc-49a8-ac8c-38aa46e8b346.xlsx",
+        "name": "2025년 안양푸드뱅크 제공현황.xlsx",
+        "size": 1097558
+      }
+    ]
   },
   {
     "date": "2026-01-02",
     "title": "2025년 기부식품 접수내역",
     "content": "2025년도 기부식품 종류 품목, 수량, 가액 및 모집일자 등을\n\n포함한 내역입니다.\n\n첨부파일을 참고하세요^^",
-    "attachmentUrl": "https://download.blog.naver.com/open/64f178c8d881805c719ff1c3ff14621abde916f7d0/EFsQa7dLxL3O9d5ZLuoSggWaFwbSq-VobkMMLWk-kwIpHuW_VXsh7_u_DIFphyUjxUzySEDosD8Z3QhMfI9w6o9oWIE8c8KgxTOSvA/2025%EB%85%84%20%EC%95%88%EC%96%91%ED%91%B8%EB%93%9C%EB%B1%85%ED%81%AC%20%EC%A0%91%EC%88%98%ED%98%84%ED%99%A9.xlsx",
-    "id": "453980e4-ffc8-566a-9cd1-bf7a70e354c1"
+    "attachmentUrl": "",
+    "id": "453980e4-ffc8-566a-9cd1-bf7a70e354c1",
+    "attachments": [
+      {
+        "url": "attachments/a6918f80-11b6-4f05-9212-747651aef222.xlsx",
+        "name": "2025년 안양푸드뱅크 접수현황.xlsx",
+        "size": 298684
+      }
+    ]
   }
 ]
