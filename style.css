@@ -333,6 +333,7 @@ button {
 
 
 .hero-content h1 {
+  white-space: pre-line;
   margin: 0 0 18px;
 
   font-size: clamp(38px, 4vw, 58px);
