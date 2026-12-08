@@ -201,7 +201,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       setText(
         "mainMessage",
-        settings["대표문구"]
+        settings["대표문구"].replace("당신의 작은 나눔이 따뜻한 안양을 만듭니다.", "당신의 작은 나눔이\n따뜻한 안양을 만듭니다.")
       );
     }
 
@@ -755,8 +755,8 @@ document.addEventListener("DOMContentLoaded", function () {
           );
 
         heading.textContent =
-          siteSettings["대표문구"] ||
-          "당신의 작은 나눔이 따뜻한 안양을 만듭니다.";
+          (siteSettings["대표문구"] ||
+          "당신의 작은 나눔이 따뜻한 안양을 만듭니다.").replace("당신의 작은 나눔이 따뜻한 안양을 만듭니다.", "당신의 작은 나눔이\n따뜻한 안양을 만듭니다.");
 
 
         const description =
