@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), panel=$('panel');
 const menus=[['home','대시보드'],['site','기관 정보'],['banners','메인 배너'],['businesses','주요 사업'],['notices','공지사항'],['activities','활동 소식'],['guide','이용 안내'],['donation','기부 안내'],['stats','봉사 실적'],['images','이미지 관리']];
 const stats=['실적기준연도','연간봉사회수','연간봉사인원','연간봉사시간','누계기준기간','누계봉사회수','누계봉사인원','누계봉사시간'];
-const schemas={guide:[['title','안내 제목'],['content','안내 내용','textarea']],donation:[['title','안내 제목'],['content','안내 내용','textarea']],businesses:[['number','번호'],['title','사업명'],['description','사업 설명','textarea'],['mainVisible','메인 화면 노출','checkbox']],banners:[['title','배너 제목'],['activityDate','활동 날짜','date'],['imageUrl','배너 이미지 경로','image']],notices:[['date','작성일','date'],['title','제목'],['content','본문','textarea'],['attachmentUrl','첨부파일 링크']],activities:[['activityDate','활동 날짜','date'],['title','제목'],['summary','목록 요약 (선택, 비우면 본문에서 자동 표시)','textarea'],['content','활동 내용','textarea'],['imageUrl','활동 사진 경로','image']]};
+const schemas={guide:[['title','안내 제목'],['content','안내 내용','textarea']],donation:[['title','안내 제목'],['content','안내 내용','textarea']],businesses:[['number','번호'],['title','사업명'],['description','사업 설명','textarea'],['mainVisible','메인 화면 노출','checkbox']],banners:[['title','배너 제목'],['activityDate','활동 날짜','date'],['imageUrl','배너 이미지 경로','image']],notices:[['date','작성일','date'],['title','제목'],['content','본문','textarea'],['sourceUrl','게시글 URL (선택)','url'],['attachmentUrl','첨부파일 링크']],activities:[['activityDate','활동 날짜','date'],['title','제목'],['summary','목록 요약 (선택, 비우면 본문에서 자동 표시)','textarea'],['content','활동 내용','textarea'],['sourceUrl','게시글 URL (선택)','url'],['imageUrl','활동 사진 경로','image']]};
 const previewUrls=new Map();
 function clearPreviewUrls(){for(const url of previewUrls.values())URL.revokeObjectURL(url);previewUrls.clear();}
 let storageTarget='v0.3-development';
@@ -34,6 +34,7 @@ function inputRow(obj,k,title,type='text'){
  if(type==='textarea'){
   updateCount();const tools=el('div',undefined,'editor-tools');tools.append(count,button('크게 작성',()=>openWriter(obj,k,i,title,limit),'secondary'));wrap.append(tools);
  }
+ if(k==='sourceUrl'){i.maxLength=2048;i.placeholder='https://';wrap.append(el('p','본문을 비우고 URL을 입력하면 상세 페이지에서 외부 콘텐츠를 미리 봅니다. 외부 사이트가 차단하는 경우 원문 보기로 연결됩니다. HTTPS 주소만 입력하세요.','hint'));}
  if(type==='image')wrap.append(uploadControl(path=>{obj[k]=path;i.value=path;mark();}));
  return wrap;
 }
@@ -55,8 +56,9 @@ function validateImageFiles(files,existingCount){
  for(const f of files){if(f.size>2*1024*1024)throw Error(f.name+': 2MB 이하 사진만 가능합니다.');if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error(f.name+': JPG, PNG, WebP만 가능합니다.');}
 }
 function galleryControl(obj){
+ const photoLabel=current==='notices'?'공지 사진':'활동 사진';
  const wrap=el('section',undefined,'gallery-editor'),list=el('div',undefined,'gallery-list');let images=galleryItems(obj);
- wrap.append(el('h3','활동 사진'),el('p','첫 번째 사진이 목록의 대표 사진입니다. 최대 10장, 사진 한 장당 2MB까지 등록할 수 있습니다.','hint'),list);
+ wrap.append(el('h3',photoLabel),el('p','첫 번째 사진이 목록의 대표 사진입니다. 최대 10장, 사진 한 장당 2MB까지 등록할 수 있습니다.','hint'),list);
  function changed(){syncGallery(obj,images);mark();}
  function draw(){
   list.replaceChildren();if(!images.length)list.append(el('p','등록된 사진이 없습니다.','hint'));
@@ -75,7 +77,7 @@ function galleryControl(obj){
   });
   if(busy)list.querySelectorAll('button,input').forEach(node=>node.disabled=true);
  }
- const file=el('input');file.type='file';file.multiple=true;file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label','활동 사진 여러 장 선택');
+ const file=el('input');file.type='file';file.multiple=true;file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label',photoLabel+' 여러 장 선택');
  const upload=button('선택한 사진 업로드',()=>run(async()=>{
   const selected=Array.from(file.files||[]);validateImageFiles(selected,images.length);
   if(!confirm('선택한 사진이 공개 GitHub 저장소에 등록됩니다. 개인정보 및 초상권을 확인했습니까?'))return;
@@ -115,7 +117,7 @@ function uploadControl(onDone){const wrap=el('div',undefined,'actions'), f=el('i
 function saveControls(){const row=el('div',undefined,'actions');row.append(button(storageTarget+'에 저장',()=>run(async()=>{if(!dirty){status('변경사항이 없습니다.');return}if(!confirm(storageTarget+' 브랜치에 저장하시겠습니까?'+(storageTarget==='v0.3-development'?' 운영에는 반영되지 않습니다.':' 운영 홈페이지 배포 대상입니다.')))return;const v=await api(key(),{data,sha});sha=v.sha;dirty=false;status(storageTarget+' 저장 완료. 배포 상태를 확인해 주세요.\n커밋: '+v.commit)})),button('다시 불러오기',()=>openMenu(current),'secondary'));return row}
 function render(){panel.replaceChildren();if(current==='home'){const intro=el('div',undefined,'card');intro.append(el('h2','홈페이지 콘텐츠 관리'),el('p','메뉴를 선택하여 공개 콘텐츠를 수정하세요. 저장 대상은 '+storageTarget+' 브랜치입니다.'),el('p','개인정보, 이용자 명단, 비공개 문서 및 인증 정보를 등록하지 마세요.','hint'));const grid=el('div',undefined,'dash');menus.slice(1).forEach(([id,t])=>grid.append(button(t,()=>openMenu(id),'secondary')));panel.append(intro,grid);return}if(current==='images'){const c=el('div',undefined,'card'), out=el('input');out.readOnly=true;out.placeholder='업로드된 이미지 경로';c.append(el('p','공개 사진을 업로드한 후 생성된 경로를 배너 또는 활동 소식에 붙여넣으세요.'),uploadControl(path=>{out.value=path}),out,button('경로 복사',()=>run(async()=>{if(!out.value)throw Error('사진을 먼저 업로드하세요.');await navigator.clipboard.writeText(out.value);status('복사 완료')}),'secondary'));panel.append(c);return}if(data===null)return;
  if(['site','stats'].includes(current)){const c=el('div',undefined,'card');Object.keys(data).filter(k=>current==='stats'?stats.includes(k):!stats.includes(k)).forEach(k=>c.append(inputRow(data,k,k,/봉사(회수|인원|시간)$/.test(k)?'number':/설립목적|연혁/.test(k)?'textarea':'text')));panel.append(c,saveControls());return}
- const schema=schemas[current];panel.append(el('p','위에 있는 항목부터 홈페이지에 표시됩니다. 공지사항과 활동 소식은 기존 홈페이지에서 최근 3개만 표시합니다.','hint'),button('새 항목 추가',()=>{const obj={};schema.forEach(([k,t,type])=>obj[k]=type==='checkbox'?true:type==='date'?new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}):'');if(['activities','notices'].includes(current))obj.id=crypto.randomUUID();data.unshift(obj);mark();render()}));data.forEach((obj,index)=>{const c=el('div',undefined,'card');c.append(el('h2',`${index+1}. ${obj.title||'새 항목'}`));schema.filter(([k])=>!(current==='activities'&&k==='imageUrl')).forEach(([k,t,type])=>c.append(inputRow(obj,k,t,type)));if(current==='activities')c.append(galleryControl(obj));if(current==='notices')c.append(attachmentControl(obj));const a=el('div',undefined,'actions');if(index>0)a.append(button('위로 이동',()=>{[data[index-1],data[index]]=[data[index],data[index-1]];mark();render()},'secondary'));if(index<data.length-1)a.append(button('아래로 이동',()=>{[data[index+1],data[index]]=[data[index],data[index+1]];mark();render()},'secondary'));a.append(button('삭제',()=>{if(confirm('이 항목을 삭제하시겠습니까? 저장 후 반영됩니다.')){data.splice(index,1);mark();render()}},'danger'));c.append(a);panel.append(c)});panel.append(saveControls())}
+ const schema=schemas[current];panel.append(el('p','위에 있는 항목부터 홈페이지에 표시됩니다. 공지사항과 활동 소식은 기존 홈페이지에서 최근 3개만 표시합니다.','hint'),button('새 항목 추가',()=>{const obj={};schema.forEach(([k,t,type])=>obj[k]=type==='checkbox'?true:type==='date'?new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}):'');if(['activities','notices'].includes(current))obj.id=crypto.randomUUID();data.unshift(obj);mark();render()}));data.forEach((obj,index)=>{const c=el('div',undefined,'card');c.append(el('h2',`${index+1}. ${obj.title||'새 항목'}`));schema.filter(([k])=>!(current==='activities'&&k==='imageUrl')).forEach(([k,t,type])=>c.append(inputRow(obj,k,t,type)));if(['activities','notices'].includes(current))c.append(galleryControl(obj));if(current==='notices')c.append(attachmentControl(obj));const a=el('div',undefined,'actions');if(index>0)a.append(button('위로 이동',()=>{[data[index-1],data[index]]=[data[index],data[index-1]];mark();render()},'secondary'));if(index<data.length-1)a.append(button('아래로 이동',()=>{[data[index+1],data[index]]=[data[index],data[index+1]];mark();render()},'secondary'));a.append(button('삭제',()=>{if(confirm('이 항목을 삭제하시겠습니까? 저장 후 반영됩니다.')){data.splice(index,1);mark();render()}},'danger'));c.append(a);panel.append(c)});panel.append(saveControls())}
 (async()=>{try{const me=await api('me');if(!['v0.3-development','cloudflare-migration'].includes(me.branch))throw Error('저장 브랜치를 확인할 수 없습니다.');storageTarget=me.branch;$('email').textContent=me.email;renderNav();render()}catch(e){status(e.message,true)}})();
 
 $('logout').addEventListener('click',()=>run(async()=>{if(dirty&&!confirm('저장하지 않은 변경을 버리시겠습니까?'))return;await api('logout',{});dirty=false;clearPreviewUrls();location.replace('/admin/');}));

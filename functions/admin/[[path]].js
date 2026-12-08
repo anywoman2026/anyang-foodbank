@@ -1,7 +1,7 @@
 const files = ['site-settings','businesses','banners','notices','activities','guide','donation'];
 const settings = ['기관명','운영단체','대표문구','설립목적','연혁1984','연혁2000','연혁푸드뱅크','실적기준연도','연간봉사회수','연간봉사인원','연간봉사시간','누계기준기간','누계봉사회수','누계봉사인원','누계봉사시간','주소','전화번호','팩스번호','이메일','운영시간','네이버지도URL','지도주소'];
 const numbers = settings.filter(k=> /봉사(회수|인원|시간)$/.test(k));
-const fields = {guide:['title','content'],donation:['title','content'],businesses:['number','title','description','mainVisible'],banners:['title','activityDate','imageUrl'],notices:['date','title','content','attachmentUrl','id','attachments'],activities:['activityDate','title','content','imageUrl','id','summary','images']};
+const fields = {guide:['title','content'],donation:['title','content'],businesses:['number','title','description','mainVisible'],banners:['title','activityDate','imageUrl'],notices:['date','title','content','attachmentUrl','id','attachments','imageUrl','images','sourceUrl'],activities:['activityDate','title','content','imageUrl','id','summary','images','sourceUrl']};
 const H={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
 function json(x,status=200){return new Response(JSON.stringify(x),{status,headers:{...H,'Content-Type':'application/json; charset=utf-8'}})}
 function fail(s,m){throw Object.assign(new Error(m),{status:s})}
@@ -43,6 +43,10 @@ async function oauth(request,env,u){config(env);const p=u.pathname, callback=u.o
  fail(405,'허용되지 않은 인증 요청');
 }
 function validURL(v){return v===''||(/^https:\/\/[^\s]+$/i.test(v))||(/^(images|attachments)\/[a-zA-Z0-9_/-]+\.[a-zA-Z0-9]+$/.test(v)&&!v.includes('..'))}
+export function validPostURL(value){
+ if(typeof value!=='string'||value.length>2048||/[\s\\]/.test(value.trim()))return false;
+ try{const u=new URL(value.trim()),h=u.hostname.toLowerCase();return u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')&&h.includes('.')&&!h.endsWith('.local')&&!h.endsWith('.localhost')&&!h.includes(':')&&!/^\d+(\.\d+){3}$/.test(h);}catch{return false;}
+}
 export function validateImages(row){
  const images=row.images;
  if(!Array.isArray(images)||images.length>10)fail(400,'사진은 최대 10장까지 등록할 수 있습니다.');
@@ -81,7 +85,7 @@ export function validate(name,v){
  for(const k of settings){if(numbers.includes(k)){if(!Number.isSafeInteger(v[k])||v[k]<0)fail(400,`숫자 오류: ${k}`)}else str(v[k],k)}
  }else{
  if(!Array.isArray(v)||v.length>200)fail(400,'최대 200개 항목');if(['activities','notices'].includes(name)){const ids=v.map(x=>x?.id).filter(x=>x!==undefined);if(new Set(ids).size!==ids.length)fail(400,'게시물 주소가 중복됩니다.');}
- for(const row of v){if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!fields[name].includes(k)))fail(400,'항목 형식 오류');for(const k of fields[name]){if(((name==='activities'&&['id','summary','images'].includes(k))||(name==='notices'&&['id','attachments'].includes(k)))&&row[k]===undefined)continue;if(name==='notices'&&k==='attachments'){validateAttachments(row);continue;}if(name==='activities'&&k==='images'){validateImages(row);continue;}if(k==='mainVisible'){if(typeof row[k]!=='boolean')fail(400,'노출 여부 오류')}else str(row[k],k)}if(name==='notices'&&row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(name==='activities'){if(row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(row.summary!==undefined&&row.summary.length>300)fail(400,'요약은 300자 이하로 입력하세요.');}if(!row.title.trim())fail(400,'제목을 입력하세요.');if(row.date!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date))fail(400,'날짜 형식 오류');if(row.activityDate&& !/^\d{4}-\d{2}-\d{2}$/.test(row.activityDate))fail(400,'날짜 형식 오류');if(name==='banners'&&!row.imageUrl)fail(400,'배너 사진을 등록하세요.');}
+ for(const row of v){if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!fields[name].includes(k)))fail(400,'항목 형식 오류');for(const k of fields[name]){if(((name==='activities'&&['id','summary','images','sourceUrl'].includes(k))||(name==='notices'&&['id','attachments','imageUrl','images','sourceUrl'].includes(k)))&&row[k]===undefined)continue;if(name==='notices'&&k==='attachments'){validateAttachments(row);continue;}if(['activities','notices'].includes(name)&&k==='sourceUrl'){if(row[k]!==''&&!validPostURL(row[k]))fail(400,'게시글 URL은 공개 HTTPS 주소를 입력하세요.');continue;}if(['activities','notices'].includes(name)&&k==='images'){validateImages(row);continue;}if(k==='mainVisible'){if(typeof row[k]!=='boolean')fail(400,'노출 여부 오류')}else str(row[k],k)}if(name==='notices'&&row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(name==='activities'){if(row.id!==undefined&&!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))fail(400,'게시물 주소 형식 오류');if(row.summary!==undefined&&row.summary.length>300)fail(400,'요약은 300자 이하로 입력하세요.');}if(!row.title.trim())fail(400,'제목을 입력하세요.');if(row.date!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date))fail(400,'날짜 형식 오류');if(row.activityDate&& !/^\d{4}-\d{2}-\d{2}$/.test(row.activityDate))fail(400,'날짜 형식 오류');if(name==='banners'&&!row.imageUrl)fail(400,'배너 사진을 등록하세요.');}
  }
 }
 export function storageBranch(env){

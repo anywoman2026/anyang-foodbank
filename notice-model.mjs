@@ -12,7 +12,7 @@ export function attachmentHref(value){
  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}
 }
 export function validateNotices(rows){
- if(!Array.isArray(rows)||rows.some(row=>!row||typeof row!=='object'||['date','title','content','attachmentUrl'].some(k=>typeof row[k]!=='string')||(row.id!==undefined&&(typeof row.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id)))))throw Error('Invalid notices');
+ if(!Array.isArray(rows)||rows.some(row=>!row||typeof row!=='object'||['date','title','content','attachmentUrl'].some(k=>typeof row[k]!=='string')||(row.sourceUrl!==undefined&&typeof row.sourceUrl!=='string')||(row.images!==undefined&&(!Array.isArray(row.images)||row.images.length>10||row.images.some(x=>!x||typeof x.url!=='string'||typeof x.alt!=='string'||typeof x.caption!=='string')))||(row.id!==undefined&&(typeof row.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id)))))throw Error('Invalid notices');
  if(new Set(rows.map(noticeId)).size!==rows.length)throw Error('Duplicate notice IDs');return rows;
 }
 

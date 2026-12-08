@@ -1,6 +1,8 @@
 import {noticeId,noticeHref,selectPage,noticeAttachments} from './notice-model.mjs';
 import {loadNoticeData,renderNoticeRows} from './notice-ui.js';
-import {element} from './activity-ui.js';
+import {element,activityImage} from './activity-ui.js';
+import {activityImages} from './activity-model.mjs';
+import {renderPostContent} from './post-content.mjs?v=20261208-media-1';
 const container=document.getElementById('notices-content'),status=document.getElementById('notice-status'),params=new URLSearchParams(location.search);
 function link(text,href){const a=element('a',text);a.href=href;return a;}
 function list(rows){
@@ -17,7 +19,9 @@ function detail(rows){
  const item=rows[index];document.title=item.title+' | 안양 푸드뱅크';status.textContent='';
  const article=element('article',undefined,'activity-article'),header=element('header',undefined,'activity-article-header');
  header.append(element('p','공지사항','section-label'),element('h1',item.title));const date=element('time',item.date);if(/^\d{4}-\d{2}-\d{2}$/.test(item.date))date.dateTime=item.date;header.append(date);
- article.append(header,element('div',item.content,'activity-full-content'));
+ article.append(header);
+ activityImages(item).forEach((photo,index)=>{const figure=element('figure',undefined,'activity-photo'),image=activityImage({...item,imageUrl:photo.url,title:photo.alt||item.title},index>0);image.className='activity-detail-image';figure.append(image);if(photo.caption.trim())figure.append(element('figcaption',photo.caption));article.append(figure);});
+ article.append(renderPostContent(item));
  const attachments=noticeAttachments(item);
  if(attachments.length){const files=element('section',undefined,'notice-attachments');files.append(element('h2','첨부파일'));
  attachments.forEach(file=>{const row=element('p'),a=link(file.name,file.url);a.className='button';a.rel='noopener noreferrer';if(file.legacy)a.target='_blank';else a.download=file.name;row.append(a);if(file.size)row.append(element('span',` · ${Math.ceil(file.size/1024).toLocaleString()}KB`));files.append(row);});

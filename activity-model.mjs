@@ -26,6 +26,7 @@ export function validateRows(rows) {
   if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object' ||
     ['title','content','imageUrl','activityDate'].some(key => typeof row[key] !== 'string') ||
     (row.images !== undefined && (!Array.isArray(row.images)||row.images.length>10||row.images.some(image=>!image||typeof image.url!=='string'||!image.url||typeof image.alt!=='string'||typeof image.caption!=='string'))) ||
+    (row.sourceUrl !== undefined && typeof row.sourceUrl !== 'string') ||
     (row.summary !== undefined && typeof row.summary !== 'string') ||
     (row.id !== undefined && (typeof row.id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(row.id))))) throw Error('Invalid activities');
   const ids = rows.map(activityId);

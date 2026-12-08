@@ -1,6 +1,6 @@
 import {activityId, activityHref, selectPage, activityImages} from './activity-model.mjs';
 import {loadActivityData, renderActivityCards, element, activityImage} from './activity-ui.js';
-import {renderActivityText} from './activity-links.mjs';
+import {renderPostContent} from './post-content.mjs?v=20261208-media-1';
 const container=document.getElementById('activities-content'), status=document.getElementById('activity-status');
 const params=new URLSearchParams(location.search);
 function anchor(text, href) {const a=element('a',text);a.href=href;return a;}
@@ -36,7 +36,7 @@ function detail(rows) {
     if(photo.caption.trim())figure.append(element('figcaption',photo.caption));
     article.append(figure);
   });
-  article.append(renderActivityText(item.content));
+  article.append(renderPostContent(item));
   container.append(article);
   const adjacent=element('nav',undefined,'activity-adjacent');adjacent.setAttribute('aria-label','다른 활동소식');
   if(index>0)adjacent.append(anchor('이전 소식: '+rows[index-1].title,activityHref(rows[index-1])));
